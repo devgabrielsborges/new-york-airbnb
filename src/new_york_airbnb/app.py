@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
+import pandas as pd
 from dash import Dash
 
 from new_york_airbnb.callbacks.cross_filters import register_callbacks
@@ -14,13 +16,26 @@ from new_york_airbnb.data.statistics import compute_global_summary
 from new_york_airbnb.layout.app_layout import build_app_layout
 
 
+def _load_clean_dataframe(dataset_path: Path | str) -> pd.DataFrame:
+    """Load cleaned DataFrame from raw source or fallback to exported listings.json."""
+    source = Path(dataset_path).expanduser()
+    if source.exists():
+        if not DEFAULT_EXPORT_PATH.exists():
+            export_columnar_json(source=source, destination=DEFAULT_EXPORT_PATH)
+        return clean_listings(load_raw_listings(source))
+
+    if DEFAULT_EXPORT_PATH.exists():
+        payload = json.loads(DEFAULT_EXPORT_PATH.read_text(encoding="utf-8"))
+        return pd.DataFrame(payload["columns"])
+
+    raise FileNotFoundError(
+        f"Neither raw dataset ({source}) nor exported JSON ({DEFAULT_EXPORT_PATH}) found."
+    )
+
+
 def create_app(dataset_path: Path | str = DEFAULT_DATASET_PATH) -> Dash:
     """Create and configure the New York Airbnb 2024 Dash application."""
-    if not DEFAULT_EXPORT_PATH.exists():
-        export_columnar_json(source=dataset_path, destination=DEFAULT_EXPORT_PATH)
-
-    raw_df = load_raw_listings(dataset_path)
-    clean_df = clean_listings(raw_df)
+    clean_df = _load_clean_dataframe(dataset_path)
     summary = compute_global_summary(clean_df)
 
     assets_dir = Path(__file__).resolve().parent / "assets"

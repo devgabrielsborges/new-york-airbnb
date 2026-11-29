@@ -4,13 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from new_york_airbnb.build_static import build_static_site
 from new_york_airbnb.data.loader import DEFAULT_DATASET_PATH
 
 
-@pytest.mark.skipif(not Path(DEFAULT_DATASET_PATH).exists(), reason="Local zip dataset not present")
 def test_static_build_creates_valid_bundle(tmp_path: Path) -> None:
     """Static build must produce index.html, relative assets, and listings.json."""
     dist_dir = tmp_path / "dist"
