@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NYAirbnbColumnarPayload",
+  "description": "Compact columnar JSON payload consumed by Dash clientside_callback on GitHub Pages.",
+  "type": "object",
+  "required": ["metadata", "columns"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["total_records", "p99_price", "global_median_price", "pct_long_term_global", "generated_at"],
+      "properties": {
+        "total_records": { "type": "integer", "minimum": 1 },
+        "p99_price": { "type": "number" },
+        "global_median_price": { "type": "number" },
+        "pct_long_term_global": { "type": "number", "minimum": 0, "maximum": 100 },
+        "generated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "columns": {
+      "type": "object",
+      "required": [
+        "id", "name", "neighbourhood_group", "neighbourhood",
+        "latitude", "longitude", "room_type", "price",
+        "minimum_nights", "number_of_reviews", "reviews_per_month",
+        "availability_365", "rating"
+      ],
+      "properties": {
+        "id": { "type": "array", "items": { "type": "integer" } },
+        "name": { "type": "array", "items": { "type": "string" } },
+        "neighbourhood_group": { "type": "array", "items": { "type": "string" } },
+        "neighbourhood": { "type": "array", "items": { "type": "string" } },
+        "latitude": { "type": "array", "items": { "type": "number" } },
+        "longitude": { "type": "array", "items": { "type": "number" } },
+        "room_type": { "type": "array", "items": { "type": "string" } },
+        "price": { "type": "array", "items": { "type": "number" } },
+        "minimum_nights": { "type": "array", "items": { "type": "integer" } },
+        "number_of_reviews": { "type": "array", "items": { "type": "integer" } },
+        "reviews_per_month": { "type": "array", "items": { "type": "number" } },
+        "availability_365": { "type": "array", "items": { "type": "integer" } },
+        "rating": { "type": "array", "items": { "type": ["number", "null"] } }
+      }
+    }
+  }
+}
