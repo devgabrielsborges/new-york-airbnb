@@ -1,0 +1,25 @@
+repos:
+  - repo: local
+    hooks:
+      - id: isort
+        name: isort
+        entry: uv run isort --check-only --diff
+        language: system
+        types: [python]
+      - id: black
+        name: black
+        entry: uv run black --check --diff
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy src/
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: vulture
+        name: vulture
+        entry: uv run vulture
+        language: system
+        pass_filenames: false
+        types: [python]
