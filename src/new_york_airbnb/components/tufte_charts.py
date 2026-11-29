@@ -284,8 +284,17 @@ def build_ll18_regime_share_figure(df: pd.DataFrame) -> go.Figure:
 
 def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
     """5. Minimalist comparative boxplot of annual availability (days/year) by stay regime."""
-    short_avail = df.loc[df["minimum_nights"] < 30, "availability_365"]
-    long_avail = df.loc[df["minimum_nights"] >= 30, "availability_365"]
+    short_avail = df.loc[df["minimum_nights"] < 30, "availability_365"].to_numpy(dtype=float)
+    long_avail = df.loc[df["minimum_nights"] >= 30, "availability_365"].to_numpy(dtype=float)
+
+    def _stats(arr: np.ndarray) -> tuple[float, float, float, float]:
+        if len(arr) == 0:
+            return (0.0, 0.0, 0.0, 0.0)
+        q1, med, q3 = np.percentile(arr, [25.0, 50.0, 75.0])
+        return (float(q1), float(med), float(q3), float(np.mean(arr)))
+
+    s_q1, s_med, s_q3, s_mean = _stats(short_avail)
+    l_q1, l_med, l_q3, l_mean = _stats(long_avail)
 
     fig = go.Figure()
     fig.add_trace(
@@ -297,6 +306,7 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
             line=dict(color="#484848", width=1.5),
             fillcolor="rgba(113, 113, 113, 0.15)",
             boxmean=True,
+            hoverinfo="skip",
         )
     )
     fig.add_trace(
@@ -308,6 +318,26 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
             line=dict(color="#FF385C", width=1.5),
             fillcolor="rgba(255, 56, 92, 0.15)",
             boxmean=True,
+            hoverinfo="skip",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=[s_med, l_med],
+            y=["Curta (<30d)", "Longa (≥30d)"],
+            mode="markers+text",
+            marker=dict(color=["#484848", "#FF385C"], size=9),
+            text=[f"{s_med:.0f}d", f"{l_med:.0f}d"],
+            textposition="top center",
+            textfont=dict(size=11, color="#222222"),
+            customdata=[[s_q1, s_q3, s_mean], [l_q1, l_q3, l_mean]],
+            hovertemplate=(
+                "<b>%{y}</b><br>"
+                "Mediana: <b>%{x:.0f} dias</b><br>"
+                "IQR (25%–75%): %{customdata[0]:.0f}–%{customdata[1]:.0f} dias<br>"
+                "Média: %{customdata[2]:.0f} dias"
+                "<extra></extra>"
+            ),
         )
     )
 

@@ -281,10 +281,28 @@ window.dash_clientside = window.dash_clientside || {};
       nextLL18ShareFig.data[1].x = shortPcts;
       nextLL18ShareFig.data[1].text = shortPcts.map((v) => `${v.toFixed(1)}%`);
 
-      // 5. Availability Bimodal Boxplot
+      // 5. Availability Bimodal Boxplot + Unified Summary Marker
       const nextAvailFig = JSON.parse(JSON.stringify(currentAvailFig));
       nextAvailFig.data[0].x = shortAvail;
       nextAvailFig.data[1].x = longAvail;
+      if (nextAvailFig.data[2]) {
+        const sSorted = shortAvail.slice().sort((a, b) => a - b);
+        const lSorted = longAvail.slice().sort((a, b) => a - b);
+        const sQ1 = percentile(sSorted, 0.25);
+        const sMed = percentile(sSorted, 0.5);
+        const sQ3 = percentile(sSorted, 0.75);
+        const sMean = sSorted.length ? sSorted.reduce((a, b) => a + b, 0) / sSorted.length : 0;
+        const lQ1 = percentile(lSorted, 0.25);
+        const lMed = percentile(lSorted, 0.5);
+        const lQ3 = percentile(lSorted, 0.75);
+        const lMean = lSorted.length ? lSorted.reduce((a, b) => a + b, 0) / lSorted.length : 0;
+        nextAvailFig.data[2].x = [sMed, lMed];
+        nextAvailFig.data[2].text = [`${Math.round(sMed)}d`, `${Math.round(lMed)}d`];
+        nextAvailFig.data[2].customdata = [
+          [sQ1, sQ3, sMean],
+          [lQ1, lQ3, lMean],
+        ];
+      }
 
       // 6. Top 12 Neighbourhoods Lollipop
       const hoodStats = Object.keys(byHood)
