@@ -203,8 +203,8 @@ window.dash_clientside = window.dash_clientside || {};
         y: bStats.map((d) => d.b),
         mode: "markers+text",
         marker: { color: "#FF385C", size: 11 },
-        text: bStats.map((d) => ` $${Math.round(d.med)}`),
-        textposition: "middle right",
+        text: bStats.map((d) => `$${Math.round(d.med)}`),
+        textposition: "top center",
         textfont: { size: 11, color: "#222222" },
         hovertemplate: "<b>%{y}</b><br>Mediana: $%{x:.0f}<extra></extra>",
       });

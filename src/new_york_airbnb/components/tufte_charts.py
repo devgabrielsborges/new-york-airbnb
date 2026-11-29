@@ -28,8 +28,20 @@ def _apply_tufte_layout(fig: go.Figure, title: str, subtitle: str) -> go.Figure:
         margin=dict(l=54, r=24, t=72, b=42),
         showlegend=False,
     )
-    fig.update_xaxes(showgrid=False, linecolor="#CCCCCC", ticks="outside", tickcolor="#CCCCCC")
-    fig.update_yaxes(showgrid=False, linecolor="#CCCCCC", ticks="outside", tickcolor="#CCCCCC")
+    fig.update_xaxes(
+        showgrid=False,
+        linecolor="#CCCCCC",
+        ticks="outside",
+        tickcolor="#CCCCCC",
+        automargin=True,
+    )
+    fig.update_yaxes(
+        showgrid=False,
+        linecolor="#CCCCCC",
+        ticks="outside",
+        tickcolor="#CCCCCC",
+        automargin=True,
+    )
     return fig
 
 
@@ -130,8 +142,8 @@ def build_borough_dotplot_figure(df: pd.DataFrame) -> go.Figure:
             y=boroughs,
             mode="markers+text",
             marker=dict(color="#FF385C", size=11),
-            text=[f" ${m:.0f}" for m in medians],
-            textposition="middle right",
+            text=[f"${m:.0f}" for m in medians],
+            textposition="top center",
             textfont=dict(size=11, color="#222222"),
             hovertemplate="<b>%{y}</b><br>Mediana: $%{x:.0f}<extra></extra>",
         )
@@ -143,6 +155,7 @@ def build_borough_dotplot_figure(df: pd.DataFrame) -> go.Figure:
         "2. Preço típico por distrito",
         "Ponto vermelho mostra a mediana; a barra cinza mostra a faixa central (25% a 75%)",
     )
+    fig.update_layout(margin=dict(l=110, r=32, t=82, b=46))
     return fig
 
 
@@ -300,7 +313,8 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
 
     fig.update_xaxes(
         title_text="Disponibilidade Anual (dias / ano)",
-        range=[0, 365],
+        range=[-15, 385],
+        tickvals=[0, 90, 180, 270, 365],
         rangemode="tozero",
     )
     _apply_tufte_layout(
@@ -308,6 +322,7 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
         "5. Quantos dias por ano ficam disponíveis?",
         "Comparação de dias disponíveis entre estadias curtas e longas",
     )
+    fig.update_layout(boxgap=0.45, margin=dict(l=110, r=36, t=88, b=48))
     return fig
 
 
