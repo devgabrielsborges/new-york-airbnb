@@ -17,6 +17,7 @@ def _rewrite_absolute_paths(html: str) -> str:
     """Convert root-relative Dash URLs into subpath-safe relative URLs for GitHub Pages."""
     html = html.replace('src="/_dash-', 'src="_dash-')
     html = html.replace('href="/_dash-', 'href="_dash-')
+    html = html.replace('href="/_favicon.ico', 'href="_favicon.ico')
     html = html.replace('src="/assets/', 'src="assets/')
     html = html.replace('href="/assets/', 'href="assets/')
     return html
@@ -70,7 +71,14 @@ def build_static_site(
         if resp.status_code == 200:
             target = out_path / clean_url.lstrip("/")
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(resp.get_data())
+            raw_bytes = resp.get_data()
+            if clean_url.endswith(".js"):
+                text = raw_bytes.decode("utf-8", errors="ignore")
+                text = text.replace('"/_dash-component-suites/', '"_dash-component-suites/')
+                text = text.replace("'/_dash-component-suites/", "'_dash-component-suites/")
+                target.write_text(text, encoding="utf-8")
+            else:
+                target.write_bytes(raw_bytes)
 
     favicon_resp = client.get("/_favicon.ico")
     if favicon_resp.status_code == 200:
@@ -105,7 +113,10 @@ def build_static_site(
     )
 
     html = _rewrite_absolute_paths(html)
-    html = html.replace("<head>", f"<head>\n{bootstrap_script}", 1)
+    plotly_preload = (
+        '<script src="_dash-component-suites/plotly/package_data/plotly.min.js"></script>'
+    )
+    html = html.replace("<head>", f"<head>\n{bootstrap_script}\n{plotly_preload}", 1)
     (out_path / "index.html").write_text(html, encoding="utf-8")
     (out_path / ".nojekyll").write_text("", encoding="utf-8")
     return out_path
