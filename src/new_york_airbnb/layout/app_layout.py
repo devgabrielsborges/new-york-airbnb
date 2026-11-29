@@ -7,7 +7,6 @@ from dash import dcc, html
 
 from new_york_airbnb.components.kpi_strip import build_kpi_strip
 from new_york_airbnb.components.map_view import build_map_component
-from new_york_airbnb.components.narrative_panel import build_narrative_panel
 from new_york_airbnb.components.navbar import build_navbar
 from new_york_airbnb.components.tufte_charts import (
     build_availability_bimodal_figure,
@@ -37,7 +36,6 @@ def build_app_layout(df: pd.DataFrame, summary: GlobalSummary) -> html.Div:
                                 pct_long_term=summary.pct_long_term,
                                 avg_rating=summary.avg_rating,
                             ),
-                            build_narrative_panel(summary),
                             html.Div(
                                 className="ny-tufte-grid",
                                 children=[

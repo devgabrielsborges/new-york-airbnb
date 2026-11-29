@@ -98,12 +98,16 @@ window.dash_clientside = window.dash_clientside || {};
 
       // Map update (downsample to 5000 if huge for fast WebGL frame)
       const step = count > 5000 ? Math.ceil(count / 5000) : 1;
-      const mLat = [], mLon = [], mColor = [], mText = [], mCustom = [];
+      const mLat = [], mLon = [], mColor = [], mSize = [], mText = [], mCustom = [];
       for (let k = 0; k < count; k += step) {
         const idx = indices[k];
+        const revs = cols.number_of_reviews[idx] || 0;
+        const rt = cols.rating[idx];
+        const rtStr = rt !== null ? `★ ${rt.toFixed(2)}` : "Sem avaliação";
         mLat.push(cols.latitude[idx]);
         mLon.push(cols.longitude[idx]);
         mColor.push(Math.min(cols.price[idx], 999));
+        mSize.push(Number((6 + Math.min(Math.sqrt(Math.max(0, revs)), 14)).toFixed(1)));
         mText.push(cols.name[idx]);
         mCustom.push([
           cols.neighbourhood_group[idx],
@@ -111,6 +115,9 @@ window.dash_clientside = window.dash_clientside || {};
           cols.room_type[idx],
           cols.price[idx],
           cols.minimum_nights[idx],
+          revs,
+          cols.availability_365[idx],
+          rtStr,
         ]);
       }
 
@@ -118,6 +125,7 @@ window.dash_clientside = window.dash_clientside || {};
       nextMap.data[0].lat = mLat;
       nextMap.data[0].lon = mLon;
       nextMap.data[0].marker.color = mColor;
+      nextMap.data[0].marker.size = mSize;
       nextMap.data[0].text = mText;
       nextMap.data[0].customdata = mCustom;
 
