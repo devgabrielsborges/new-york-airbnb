@@ -29,9 +29,7 @@ window.dash_clientside = window.dash_clientside || {};
       roomTypes,
       priceRange,
       stayRegime,
-      minRating,
-      includeOutliersList,
-      scaleMode,
+      ratingRange,
       currentMapFig,
       currentPriceFig,
       currentBoroughFig,
@@ -50,8 +48,9 @@ window.dash_clientside = window.dash_clientside || {};
       const rSet = hasRoom ? new Set(roomTypes) : null;
       const minP = priceRange ? priceRange[0] : 0;
       const maxP = priceRange ? priceRange[1] : 999;
-      const incOutliers = Array.isArray(includeOutliersList) && includeOutliersList.includes("include");
-      const rMin = minRating || 0;
+      const minR = ratingRange ? ratingRange[0] : 0;
+      const maxR = ratingRange ? ratingRange[1] : 5;
+      const filterByRating = minR > 0 || maxR < 5;
 
       const indices = [];
       const filteredPrices = [];
@@ -64,15 +63,14 @@ window.dash_clientside = window.dash_clientside || {};
         if (rSet && !rSet.has(cols.room_type[i])) continue;
 
         const p = cols.price[i];
-        if (!incOutliers && p > 999) continue;
-        if (p < minP || (!incOutliers && p > maxP) || (incOutliers && maxP < 999 && p > maxP)) continue;
+        if (p > 999 || p < minP || p > maxP) continue;
 
         const mn = cols.minimum_nights[i];
         if (stayRegime === "short" && mn >= 30) continue;
         if (stayRegime === "long" && mn < 30) continue;
 
         const rt = cols.rating[i];
-        if (rMin > 0 && (rt === null || rt < rMin)) continue;
+        if (filterByRating && (rt === null || rt < minR || rt > maxR)) continue;
 
         indices.push(i);
         filteredPrices.push(p);
@@ -129,14 +127,12 @@ window.dash_clientside = window.dash_clientside || {};
       nextMap.data[0].text = mText;
       nextMap.data[0].customdata = mCustom;
 
-      // 1. Price Distribution
+      // 1. Price Distribution (linear scale only)
       const nextPriceFig = JSON.parse(JSON.stringify(currentPriceFig));
       nextPriceFig.data[0].x = filteredPrices;
       nextPriceFig.data[1].x = filteredPrices;
-      nextPriceFig.layout.xaxis2.type = scaleMode === "log" ? "log" : "linear";
-      nextPriceFig.layout.xaxis2.title = {
-        text: scaleMode === "log" ? "Diária em USD (escala log)" : "Diária em USD",
-      };
+      nextPriceFig.layout.xaxis2.type = "linear";
+      nextPriceFig.layout.xaxis2.title = { text: "Diária em USD" };
       if (nextPriceFig.layout.shapes && nextPriceFig.layout.shapes[0]) {
         nextPriceFig.layout.shapes[0].x0 = med;
         nextPriceFig.layout.shapes[0].x1 = med;

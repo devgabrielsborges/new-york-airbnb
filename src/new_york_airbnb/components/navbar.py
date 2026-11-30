@@ -35,27 +35,6 @@ def build_navbar() -> html.Header:
                             html.Span("Dados abertos · 20.758 imóveis", className="ny-brand-sub"),
                         ],
                     ),
-                    html.Div(
-                        style={"display": "flex", "gap": "16px", "alignItems": "center"},
-                        children=[
-                            dcc.Checklist(
-                                id="toggle-outliers",
-                                options=[{"label": " Mostrar acima de $999", "value": "include"}],
-                                value=[],
-                                style={"fontSize": "12px", "fontWeight": "600"},
-                            ),
-                            dcc.RadioItems(
-                                id="toggle-scale",
-                                options=[
-                                    {"label": " Linear", "value": "linear"},
-                                    {"label": " Log", "value": "log"},
-                                ],
-                                value="linear",
-                                inline=True,
-                                style={"fontSize": "12px", "display": "flex", "gap": "10px"},
-                            ),
-                        ],
-                    ),
                 ],
             ),
             html.Div(
@@ -97,7 +76,7 @@ def build_navbar() -> html.Header:
                                 max=999,
                                 step=10,
                                 value=[0, 999],
-                                marks={0: "$0", 250: "$250", 500: "$500", 999: "$999+"},
+                                marks={0: "$0", 250: "$250", 500: "$500", 999: "$999"},
                                 tooltip={"placement": "bottom", "always_visible": False},
                             ),
                         ],
@@ -122,14 +101,15 @@ def build_navbar() -> html.Header:
                     html.Div(
                         className="ny-filter-group",
                         children=[
-                            html.Label("Nota mínima (★)", className="ny-filter-label"),
-                            dcc.Slider(
-                                id="filter-min-rating",
+                            html.Label("Faixa de nota (★)", className="ny-filter-label"),
+                            dcc.RangeSlider(
+                                id="filter-rating-range",
                                 min=0.0,
                                 max=5.0,
-                                step=0.5,
-                                value=0.0,
-                                marks={0: "Todas", 3: "3.0", 4: "4.0", 5: "5.0"},
+                                step=0.1,
+                                value=[0.0, 5.0],
+                                marks={0: "0", 2: "2", 3: "3", 4: "4", 5: "5"},
+                                tooltip={"placement": "bottom", "always_visible": False},
                             ),
                         ],
                     ),

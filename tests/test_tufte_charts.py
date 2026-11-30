@@ -52,7 +52,7 @@ def _sample_clean_df() -> pd.DataFrame:
 def test_price_distribution_tufte_integrity() -> None:
     """Price distribution must have transparent background and zero-baseline histogram."""
     df = _sample_clean_df()
-    fig = build_price_distribution_figure(df, include_outliers=False, log_scale=False)
+    fig = build_price_distribution_figure(df)
     assert fig.layout.paper_bgcolor == "rgba(0,0,0,0)"
     assert fig.layout.plot_bgcolor == "rgba(0,0,0,0)"
     assert fig.layout.yaxis2.rangemode == "tozero"

@@ -45,13 +45,9 @@ def _apply_tufte_layout(fig: go.Figure, title: str, subtitle: str) -> go.Figure:
     return fig
 
 
-def build_price_distribution_figure(
-    df: pd.DataFrame,
-    include_outliers: bool = False,
-    log_scale: bool = False,
-) -> go.Figure:
-    """1. Minimalist boxplot + histogram showing price skewness and direct quartile labels."""
-    subset = df if include_outliers else df.loc[df["price"] <= 999.0]
+def build_price_distribution_figure(df: pd.DataFrame) -> go.Figure:
+    """1. Minimalist boxplot + histogram showing linear price distribution up to P99 ($999)."""
+    subset = df.loc[df["price"] <= 999.0]
     prices = subset["price"].to_numpy(dtype=float)
     q1, med, q3 = np.percentile(prices, [25.0, 50.0, 75.0]) if len(prices) > 0 else (0.0, 0.0, 0.0)
 
@@ -103,10 +99,7 @@ def build_price_distribution_figure(
 
     fig.update_yaxes(rangemode="tozero", row=2, col=1)
     fig.update_yaxes(showticklabels=False, ticks="", linecolor="rgba(0,0,0,0)", row=1, col=1)
-    if log_scale:
-        fig.update_xaxes(type="log", title_text="Diária em USD (escala log)", row=2, col=1)
-    else:
-        fig.update_xaxes(title_text="Diária em USD", row=2, col=1)
+    fig.update_xaxes(title_text="Diária em USD", row=2, col=1)
 
     _apply_tufte_layout(
         fig,
