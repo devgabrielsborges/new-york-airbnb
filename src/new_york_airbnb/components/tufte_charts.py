@@ -318,11 +318,8 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
         go.Scatter(
             x=[s_med, l_med],
             y=["Curta (<30d)", "Longa (≥30d)"],
-            mode="markers+text",
+            mode="markers",
             marker=dict(color=["#484848", "#FF385C"], size=9),
-            text=[f"{s_med:.0f}d", f"{l_med:.0f}d"],
-            textposition="top center",
-            textfont=dict(size=11, color="#222222"),
             customdata=[[s_q1, s_q3, s_mean], [l_q1, l_q3, l_mean]],
             hovertemplate=(
                 "<b>%{y}</b><br>"
@@ -332,6 +329,23 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
                 "<extra></extra>"
             ),
         )
+    )
+
+    fig.add_annotation(
+        x=s_med,
+        y="Curta (<30d)",
+        text=f"Mediana: {s_med:.0f}d",
+        showarrow=False,
+        yshift=30,
+        font=dict(size=11, color="#484848"),
+    )
+    fig.add_annotation(
+        x=l_med,
+        y="Longa (≥30d)",
+        text=f"Mediana: {l_med:.0f}d",
+        showarrow=False,
+        yshift=30,
+        font=dict(size=11, color="#FF385C"),
     )
 
     fig.update_xaxes(
@@ -345,7 +359,7 @@ def build_availability_bimodal_figure(df: pd.DataFrame) -> go.Figure:
         "5. Quantos dias por ano ficam disponíveis?",
         "Comparação de dias disponíveis entre estadias curtas e longas",
     )
-    fig.update_layout(boxgap=0.45, margin=dict(l=110, r=36, t=88, b=48))
+    fig.update_layout(boxgap=0.55, margin=dict(l=110, r=36, t=96, b=48))
     return fig
 
 

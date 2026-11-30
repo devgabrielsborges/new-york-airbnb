@@ -293,11 +293,16 @@ window.dash_clientside = window.dash_clientside || {};
         const lQ3 = percentile(lSorted, 0.75);
         const lMean = lSorted.length ? lSorted.reduce((a, b) => a + b, 0) / lSorted.length : 0;
         nextAvailFig.data[2].x = [sMed, lMed];
-        nextAvailFig.data[2].text = [`${Math.round(sMed)}d`, `${Math.round(lMed)}d`];
         nextAvailFig.data[2].customdata = [
           [sQ1, sQ3, sMean],
           [lQ1, lQ3, lMean],
         ];
+        if (nextAvailFig.layout.annotations && nextAvailFig.layout.annotations.length >= 2) {
+          nextAvailFig.layout.annotations[0].x = sMed;
+          nextAvailFig.layout.annotations[0].text = `Mediana: ${Math.round(sMed)}d`;
+          nextAvailFig.layout.annotations[1].x = lMed;
+          nextAvailFig.layout.annotations[1].text = `Mediana: ${Math.round(lMed)}d`;
+        }
       }
 
       // 6. Top 12 Neighbourhoods Lollipop
