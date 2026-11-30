@@ -1,0 +1,293 @@
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+
+% --- Airbnb + Tufte Color Tokens ---
+\definecolor{Rausch}{HTML}{FF385C}
+\definecolor{Charcoal}{HTML}{222222}
+\definecolor{Hof}{HTML}{717171}
+\definecolor{Fog}{HTML}{F7F7F7}
+\definecolor{BorderGray}{HTML}{EBEBEB}
+\definecolor{CividisLow}{HTML}{00204C}
+
+% --- Minimalist Tufte Beamer Theme ---
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=Charcoal}
+\setbeamercolor{frametitle}{fg=Charcoal}
+\setbeamercolor{title}{fg=Charcoal}
+\setbeamercolor{subtitle}{fg=Hof}
+\setbeamercolor{author}{fg=Charcoal}
+\setbeamercolor{date}{fg=Hof}
+\setbeamercolor{item}{fg=Rausch}
+
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.6em}%
+  \insertframetitle%
+  \par\vspace{0.15em}%
+  {\color{BorderGray}\hrule height 0.8pt}%
+  \vspace{0.4em}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.5ex,dp=1.2ex,leftskip=1.8em]{date}%
+      \color{Hof}\scriptsize NY Airbnb 2024 $\cdot$ Gabriel Souza Borges
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.5ex,dp=1.2ex,right,rightskip=1.8em]{date}%
+      \color{Hof}\scriptsize \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip0.4em%
+}
+
+% --- Clean KPI / Card Helper ---
+\newcommand{\kpicard}[2]{%
+  \begin{tikzpicture}
+    \node[draw=BorderGray, fill=Fog, rounded corners=6pt, inner sep=10pt, minimum width=3.1cm, align=left] {
+      {\scriptsize\color{Hof}\textbf{#1}}\\[3pt]
+      {\large\color{Charcoal}\textbf{#2}}
+    };
+  \end{tikzpicture}%
+}
+
+\title{Mercado de Hospedagens em Nova York (2024)}
+\subtitle{Dashboard Interativo com Excelência Gráfica de Tufte, Plotly Dash e Arquitetura Limpa}
+\author{Gabriel Souza Borges}
+\date{Novembro de 2026}
+
+\begin{document}
+
+% --- Slide 1: Cover ---
+{
+\setbeamertemplate{footline}{}
+\begin{frame}
+  \vspace{1.5em}
+  {\color{Rausch}\small\bfseries NEW YORK OPEN DATA 2024 $\cdot$ VISUALIZAÇÃO DE DADOS}
+  \titlepage
+  \vspace{-1.2em}
+  {\color{BorderGray}\hrule height 1pt}
+  \vspace{0.8em}
+  \small
+  \textbf{Dashboard ao vivo:} \href{https://devgabrielsborges.github.io/new-york-airbnb/}{\color{CividisLow}\underline{devgabrielsborges.github.io/new-york-airbnb}}\\[4pt]
+  \textbf{Protótipo Figma:} \href{https://www.figma.com/design/r1eMQ8sSypQJX76NtSYHjp}{\color{Hof}\underline{Design System NY Airbnb 2024}}
+\end{frame}
+}
+
+% --- Slide 2: Contexto & Problema ---
+\begin{frame}{Contexto e Desafios Analíticos}
+  O conjunto \textbf{New York Open Data 2024} reúne \textbf{20.758 anúncios} após saneamento e expõe três desafios principais:
+  \vspace{0.8em}
+
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{Rausch}1. Assimetria Extrema}\\
+      \vspace{0.3em}
+      \small Diárias variam de valores baixos a mais de \$10.000/noite, distorcendo médias simples.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{CividisLow}2. Lei Local 18}\\
+      \vspace{0.3em}
+      \small Exigência de registro para estadias curtas levou mais de 50\% da oferta para o regime de \textbf{30+ noites}.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textbf{\color{Charcoal}3. Concentração Espacial}\\
+      \vspace{0.3em}
+      \small \textbf{Manhattan} e \textbf{Brooklyn} concentram cerca de 76\% dos imóveis listados.
+    \end{column}
+  \end{columns}
+
+  \vspace{1.4em}
+  \centering
+  \kpicard{Imóveis válidos}{20.758}\hspace{0.5em}
+  \kpicard{Preço mediano}{\$125 / noite}\hspace{0.5em}
+  \kpicard{Faixa central (IQR)}{\$80 -- \$199}\hspace{0.5em}
+  \kpicard{Percentil 99}{\$999 / noite}
+\end{frame}
+
+% --- Slide 3: Saneamento e Escolhas Estatísticas ---
+\begin{frame}{Saneamento de Dados e Rigor Estatístico}
+  \begin{itemize}
+    \setlength\itemsep{0.7em}
+    \item \textbf{Pipeline determinístico} (\texttt{loader.py}, \texttt{cleaner.py}, \texttt{statistics.py}):
+      \begin{itemize}
+        \item Remoção de preços inválidos ($\le \$0$) e validação de coordenadas dentro dos limites geográficos de NYC.
+        \item Padronização de \texttt{rating}, \texttt{bedrooms} (\emph{Studio} $\rightarrow 0$) e classificação do regime da \textbf{Lei Local 18} ($<30$ vs.\ $\ge 30$ noites).
+      \end{itemize}
+    \item \textbf{Estimadores robustos}: foco em \textbf{Mediana} e \textbf{Intervalo Interquartil (IQR)} para evitar viés de imóveis de luxo.
+    \item \textbf{Escala linear consistente}: visualização até o percentil 99 (\$999/noite), preservando leitura direta sem distorções de escala.
+  \end{itemize}
+\end{frame}
+
+% --- Slide 4: Princípios de Edward Tufte ---
+\begin{frame}{Excelência Gráfica de Edward Tufte (40\% do Critério)}
+  Cada gráfico foi desenhado para maximizar a razão \emph{data-to-ink} e eliminar ruído visual:
+  \vspace{0.8em}
+
+  \begin{table}
+    \centering
+    \small
+    \begin{tabular}{@{}ll@{}}
+      \toprule
+      \textbf{Princípio de Tufte} & \textbf{Aplicação no Dashboard} \\
+      \midrule
+      Maximizar \emph{data-to-ink} & Fundo transparente, sem grades verticais ou bordas pesadas \\
+      Integridade gráfica & Eixos com \textbf{base zero preservada} em histogramas e barras \\
+      Percepção posicional & \emph{Cleveland Dot Plot} e \emph{Dumbbell} em vez de gráficos de pizza \\
+      Rótulos diretos & Mediana, IQR e contagens anotados diretamente nos pontos \\
+      Acessibilidade de cor & Paleta perceptualmente uniforme \textbf{Cividis} (daltônico-segura) \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+% --- Slide 5: Design System (Figma) & Interface ---
+\begin{frame}{Design System no Figma e Layout \emph{Dual-Pane}}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Protótipo prévio no Figma} (4 frames):
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item \texttt{01 - Design Tokens}: Coral \texttt{\#FF385C}, Charcoal \texttt{\#222222}, Fog \texttt{\#F7F7F7} e tipografia Inter.
+        \item \texttt{02 - Desktop Dual-Pane}: KPIs e gráficos à esquerda; mapa fixo à direita.
+        \item \texttt{03 - Gráficos Tufte}: grade analítica limpa.
+        \item \texttt{04 - Mobile}: layout responsivo adaptado.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{5 Filtros Globais Cruzados}:
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item \textbf{Distrito} (seleção múltipla)
+        \item \textbf{Tipo de imóvel} (inteiro, privativo, hotel\dots)
+        \item \textbf{Preço por noite} (\emph{RangeSlider} \$0--\$999)
+        \item \textbf{Estadia mínima} (Todas, Curta, Longa 30+d)
+        \item \textbf{Faixa de nota} (\emph{RangeSlider} 0,0--5,0 $\star$)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- Slide 6: Os 6 Gráficos Analíticos ---
+\begin{frame}{As 6 Figuras Analíticas do Painel}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}
+        \setlength\itemsep{0.6em}
+        \item \textbf{Distribuição de preços}: boxplot superior + histograma linear com base zero e anotação direta da mediana.
+        \item \textbf{Preço típico por distrito}: \emph{Cleveland Dot Plot} ordenado com mediana acima do ponto e barra de IQR.
+        \item \textbf{Imóvel inteiro vs.\ Quarto privativo}: \emph{Dumbbell} revelando o prêmio de privacidade em cada distrito.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}
+        \setcounter{enumi}{3}
+        \setlength\itemsep{0.6em}
+        \item \textbf{Estadias curtas vs.\ longas}: barras horizontais 100\% empilhadas evidenciando a Lei Local 18.
+        \item \textbf{Disponibilidade anual}: boxplots comparativos (0--365 dias) com \emph{tooltip} único limpo.
+        \item \textbf{Top 12 bairros}: gráfico \emph{Lollipop} ordenado por volume e colorido pela mediana em escala \textbf{Cividis}.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- Slide 7: Mapa Interativo ---
+\begin{frame}{Mapa Interativo e Codificação Multidimensional}
+  \begin{itemize}
+    \setlength\itemsep{0.7em}
+    \item \textbf{Basemap minimalista} (\texttt{carto-positron}): fundo claro e neutro sem necessidade de \emph{API token}, garantindo alto contraste para os dados.
+    \item \textbf{Duas codificações visuais independentes}:
+      \begin{itemize}
+        \item \textbf{Cor} (escala \textbf{Cividis}): diária por noite em USD.
+        \item \textbf{Tamanho do ponto} ($\propto \sqrt{\text{avaliações}}$, de 6px a 20px): popularidade do anúncio.
+      \end{itemize}
+    \item \textbf{Clustering espacial} em níveis de zoom amplos para manter fluidez com 20 mil pontos.
+    \item \textbf{Tooltip detalhado}: título, distrito/bairro, tipo, nota ($\star$), diária, mínimo de noites, avaliações e disponibilidade anual.
+  \end{itemize}
+\end{frame}
+
+% --- Slide 8: Arquitetura Limpa & Qualidade ---
+\begin{frame}{Arquitetura Limpa, Testes e Governança}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \textbf{Estrutura modular} em \texttt{src/new\_york\_airbnb/}:
+      \begin{itemize}
+        \setlength\itemsep{0.35em}
+        \item \texttt{data/}: ingestão, limpeza, estatística e exportação JSON.
+        \item \texttt{components/}: \texttt{navbar}, \texttt{kpi\_strip}, \texttt{map\_view}, \texttt{tufte\_charts}.
+        \item \texttt{layout/} e \texttt{callbacks/}: separação estrita entre UI e lógica.
+        \item \texttt{assets/}: CSS modular e \texttt{clientside\_engine.js}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{Gates de Qualidade Automatizados}:
+      \begin{itemize}
+        \setlength\itemsep{0.35em}
+        \item \textbf{Pre-commit}: \texttt{isort}, \texttt{black}, \texttt{mypy} (strict) e \texttt{vulture}.
+        \item \textbf{Linting}: \texttt{ruff} com zero alertas.
+        \item \textbf{Testes}: \texttt{pytest} (9/9 testes cobrindo dados, integridade Tufte e build estático).
+        \item \textbf{Git}: commits atômicos por caminho explícito.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- Slide 9: Build Estático & Deploy ---
+\begin{frame}{Deploy Estático no GitHub Pages (\textless{}100ms)}
+  \centering
+  \begin{tikzpicture}[
+    box/.style={draw=BorderGray, fill=Fog, rounded corners=5pt, minimum height=1.1cm, minimum width=2.7cm, align=center, font=\small},
+    arr/.style={->, thick, color=Charcoal}
+  ]
+    \node[box, fill=Fog] (data) at (0,0) {\textbf{listings.json}\\Payload Colunar};
+    \node[box, fill=Fog] (build) at (3.5,0) {\textbf{build\_static.py}\\Bundle \texttt{dist/}};
+    \node[box, fill=Fog] (ci) at (7.0,0) {\textbf{GitHub Actions}\\Testes + Deploy};
+    \node[box, draw=Rausch, fill=white] (pages) at (10.5,0) {\textbf{\color{Rausch}GitHub Pages}\\Site Estático};
+    \draw[arr] (data) -- (build);
+    \draw[arr] (build) -- (ci);
+    \draw[arr] (ci) -- (pages);
+  \end{tikzpicture}
+
+  \vspace{1.2em}
+  \begin{itemize}
+    \setlength\itemsep{0.5em}
+    \item \textbf{Zero servidor backend}: \texttt{build\_static.py} exporta HTML, layout, dependências e \emph{chunks} do Plotly com caminhos relativos e interceptor \texttt{fetch()}.
+    \item \textbf{Cross-filtering client-side}: \texttt{clientside\_engine.js} filtra os 20 mil registros e atualiza KPIs, mapa e os 6 gráficos em \textbf{$<$100ms} no navegador.
+  \end{itemize}
+\end{frame}
+
+% --- Slide 10: Encerramento ---
+{
+\setbeamertemplate{footline}{}
+\begin{frame}
+  \centering
+  \vspace{2em}
+  {\LARGE\bfseries\color{Charcoal} Obrigado!}\\[0.6em]
+  {\color{Hof} Perguntas e Demonstração ao Vivo}\\[1.5em]
+
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Dashboard ao vivo:} & \href{https://devgabrielsborges.github.io/new-york-airbnb/}{\color{CividisLow}\underline{https://devgabrielsborges.github.io/new-york-airbnb/}} \\[6pt]
+    \textbf{Repositório GitHub:} & \href{https://github.com/devgabrielsborges/new-york-airbnb}{\color{Charcoal}\underline{https://github.com/devgabrielsborges/new-york-airbnb}} \\[6pt]
+    \textbf{Protótipo Figma:} & \href{https://www.figma.com/design/r1eMQ8sSypQJX76NtSYHjp}{\color{Hof}\underline{figma.com/design/r1eMQ8sSypQJX76NtSYHjp}} \\[6pt]
+    \textbf{Arquitetura Excalidraw:} & \href{https://excalidraw.com/\#json=iYhR-K45qBW7EEa2GnYcc,JwilyAmm8rBXumtw8BiVKg}{\color{Hof}\underline{Diagrama de Arquitetura}}
+  \end{tabular}
+
+  \vspace{2em}
+  {\scriptsize\color{Hof} Gabriel Souza Borges $\cdot$ New York Open Data 2024}
+\end{frame}
+}
+
+\end{document}
